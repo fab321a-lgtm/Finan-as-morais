@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Finanças da Família | Controle Financeiro</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(-45deg, #0b5e2e, #1a8c4a, #00b140, #7fff00);
+    background-size: 400% 400%;
+    animation: fundoAnimado 12s ease infinite;
+    padding: 20px;
+}
+
+@keyframes fundoAnimado {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.bolha {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), rgba(255,255,255,0.05));
+    animation: subir 15s linear infinite;
+    pointer-events: none;
+    backdrop-filter: blur(2px);
+}
+
+@keyframes subir {
+    from { transform: translateY(100vh) rotate(0deg); }
+    to { transform: translateY(-120vh) rotate(360deg); }
+}
+
+.container {
+    width: 100%;
+    max-width: 550px;
+    background: rgba(255,255,255,0.97);
+    padding: 25px;
+    border-radius: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    z-index: 10;
+    backdrop-filter: blur(2px);
+    transition: transform 0.3s ease;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.container::-webkit-scrollbar-thumb {
+    background: #00b140;
+    border-radius: 10px;
+}
+
+h1 {
+    text-align: center;
+    color: #0b5e2e;
+    margin-bottom: 25px;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+h1::before {
+    content: "💰";
+    font-size: 32px;
+}
+
+.card {
+    background: linear-gradient(135deg, #f0fff4, #e8f5e9);
+    padding: 18px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+    border: 1px solid #00b14030;
+    transition: all 0.3s ease;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.card-header label {
+    margin-bottom: 0;
+    font-size: 16px;
+}
+
+.input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.input-group input {
+    flex: 1;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+.input-group button {
+    width: auto;
+    padding: 12px 20px;
+    margin-top: 0;
+    font-size: 14px;
+}
+
+.lista-itens {
+    margin-top: 15px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.item-lista {
+    background: white;
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 4px solid #00b140;
+    transition: all 0.2s ease;
+}
+
+.item-lista:hover {
+    transform: translateX(5px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+}
+
+.item-descricao {
+    font-weight: bold;
+    color: #333;
+    font-size: 14px;
+}
+
+.item-valor {
+    color: #00b140;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.item-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-remover {
+    background: #ff6b6b;
+    padding: 5px 10px;
+    font-size: 12px;
+    width: auto;
+    margin: 0;
+}
+
+.btn-remover:hover {
+    background: #ff5252;
+}
+
+.btn-editar {
+    background: #4a90e2;
+    padding: 5px 10px;
+    font-size: 12px;
+    width: auto;
+    margin: 0;
+}
+
+.btn-editar:hover {
+    background: #357abd;
+}
+
+.total-item {
+    text-align: right;
+    font-weight: bold;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 2px solid #00b140;
+    color: #0b5e2e;
+    font-size: 18px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #00b140, #008a32);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+    box-shadow: 0 4px 15px rgba(0,177,64,0.3);
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,177,64,0.4);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+.resultado-principal {
+    background: linear-gradient(135deg, #0b5e2e, #1a8c4a);
+    padding: 20px;
+    border-radius: 20px;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.resultado-label {
+    color: rgba(255,255,255,0.9);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.resultado-valor {
+    font-size: 36px;
+    font-weight: bold;
+    color: white;
+    word-break: break-word;
+}
+
+.alerta {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+    font-weight: bold;
+    display: none;
+    animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.alerta-perigo {
+    background: #fee;
+    color: #c00;
+    border-left: 4px solid #c00;
+}
+
+.alerta-sucesso {
+    background: #e8f5e9;
+    color: #0b5e2e;
+    border-left: 4px solid #0b5e2e;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.stat-card {
+    background: #f5f5f5;
+    padding: 12px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    font-size: 20px;
+    font-weight: bold;
+    color: #0b5e2e;
+}
+
+.progress-bar-container {
+    margin-top: 15px;
+    background: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 8px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #00b140, #7fff00);
+    transition: width 0.3s ease;
+    width: 0%;
+}
+
+.reset-btn {
+    background: #ff6b6b;
+    margin-top: 10px;
+    box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+}
+
+.reset-btn:hover {
+    background: #ff5252;
+}
+
+.salvar-btn {
+    background: #4a90e2;
+}
+
+.salvar-btn:hover {
+    background: #357abd;
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 20px;
+        max-height: 95vh;
+    }
+    
+    .resultado-valor {
+        font-size: 28px;
+    }
+    
+    h1 {
+        font-size: 24px;
+    }
+    
+    .input-group {
+        flex-direction: column;
+    }
+    
+    .input-group button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Finanças da Família</h1>
+
+    <!-- Seção de Entradas -->
+    <div class="card">
+        <div class="card-header">
+            <label>💰 Entradas (Receitas)</label>
+            <span class="total-item" id="totalEntradas">Total: R$ 0,00</span>
+        </div>
+        <div class="input-group">
+            <input type="text" id="descricaoEntrada" placeholder="Descrição (ex: Salário, Freela)">
+            <input type="number" id="valorEntrada" placeholder="Valor R$" step="0.01">
+            <button onclick="adicionarEntrada()">+ Adicionar</button>
+        </div>
+        <div class="lista-itens" id="listaEntradas"></div>
+    </div>
+
+    <!-- Seção de Despesas -->
+    <div class="card">
+        <div class="card-header">
+            <label>📉 Despesas (Gastos)</label>
+            <span class="total-item" id="totalDespesas">Total: R$ 0,00</span>
+        </div>
+        <div class="input-group">
+            <input type="text" id="descricaoDespesa" placeholder="Descrição (ex: Aluguel, Luz)">
+            <input type="number" id="valorDespesa" placeholder="Valor R$" step="0.01">
+            <button onclick="adicionarDespesa()">+ Adicionar</button>
+        </div>
+        <div class="lista-itens" id="listaDespesas"></div>
+    </div>
+
+    <div class="stats-buttons">
+        <button onclick="salvarDados()" class="salvar-btn">💾 Salvar Dados</button>
+        <button onclick="resetarTudo()" class="reset-btn">🗑️ Resetar Tudo</button>
+    </div>
+
+    <div class="resultado-principal">
+        <div class="resultado-label">SALDO DISPONÍVEL</div>
+        <div class="resultado-valor" id="resultado">R$ 0,00</div>
+    </div>
+
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-label">📊 Percentual de Gastos</div>
+            <div class="stat-value" id="percentual">0%</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">💰 Reserva de Emergência</div>
+            <div class="stat-value" id="reserva">R$ 0</div>
+        </div>
+    </div>
+
+    <div class="alerta" id="alerta"></div>
+</div>
+
+<script>
+
+// Estruturas de dados
+let entradas = [];
+let despesas = [];
+let ultimoAlerta = null;
+
+// Carregar dados salvos
+function carregarDados() {
+    const dadosSalvos = localStorage.getItem('financasFamilia');
+    if (dadosSalvos) {
+        const dados = JSON.parse(dadosSalvos);
+        entradas = dados.entradas || [];
+        despesas = dados.despesas || [];
+    }
+    atualizarListas();
+}
+
+// Salvar dados
+function salvarDados() {
+    const dados = {
+        entradas: entradas,
+        despesas: despesas,
+        dataSalvamento: new Date().toISOString()
+    };
+    localStorage.setItem('financasFamilia', JSON.stringify(dados));
+    
+    mostrarAlertaTemp('✅ Dados salvos com sucesso!', 'success');
+    tocarAlerta('success');
+}
+
+// Resetar tudo
+function resetarTudo() {
+    if (confirm('⚠️ Tem certeza que deseja resetar TODOS os dados? Esta ação não pode ser desfeita!')) {
+        entradas = [];
+        despesas = [];
+        localStorage.removeItem('financasFamilia');
+        atualizarListas();
+        mostrarAlertaTemp('🔄 Todos os dados foram resetados!', 'success');
+        calcular();
+    }
+}
+
+// Adicionar entrada
+function adicionarEntrada() {
+    const descricao = document.getElementById('descricaoEntrada').value.trim();
+    const valor = parseFloat(document.getElementById('valorEntrada').value);
+    
+    if (!descricao) {
+        mostrarAlertaTemp('❌ Por favor, digite uma descrição para a entrada!', 'danger');
+        return;
+    }
+    
+    if (isNaN(valor) || valor <= 0) {
+        mostrarAlertaTemp('❌ Por favor, digite um valor válido maior que zero!', 'danger');
+        return;
+    }
+    
+    entradas.push({
+        id: Date.now() + Math.random(),
+        descricao: descricao,
+        valor: valor
+    });
+    
+    // Limpar campos
+    document.getElementById('descricaoEntrada').value = '';
+    document.getElementById('valorEntrada').value = '';
+    
+    atualizarListas();
+    salvarDados();
+    mostrarAlertaTemp(`✅ Entrada "${descricao}" adicionada com sucesso!`, 'success');
+    tocarAlerta('success');
+}
+
+// Adicionar despesa
+function adicionarDespesa() {
+    const descricao = document.getElementById('descricaoDespesa').value.trim();
+    const valor = parseFloat(document.getElementById('valorDespesa').value);
+    
+    if (!descricao) {
+        mostrarAlertaTemp('❌ Por favor, digite uma descrição para a despesa!', 'danger');
+        return;
+    }
+    
+    if (isNaN(valor) || valor <= 0) {
+        mostrarAlertaTemp('❌ Por favor, digite um valor válido maior que zero!', 'danger');
+        return;
+    }
+    
+    despesas.push({
+        id: Date.now() + Math.random(),
+        descricao: descricao,
+        valor: valor
+    });
+    
+    // Limpar campos
+    document.getElementById('descricaoDespesa').value = '';
+    document.getElementById('valorDespesa').value = '';
+    
+    atualizarListas();
+    salvarDados();
+    mostrarAlertaTemp(`✅ Despesa "${descricao}" adicionada com sucesso!`, 'success');
+    tocarAlerta('success');
+}
+
+// Remover entrada
+function removerEntrada(id) {
+    if (confirm('Deseja remover esta entrada?')) {
+        entradas = entradas.filter(e => e.id !== id);
+        atualizarListas();
+        salvarDados();
+        mostrarAlertaTemp('🗑️ Entrada removida!', 'info');
+    }
+}
+
+// Remover despesa
+function removerDespesa(id) {
+    if (confirm('Deseja remover esta despesa?')) {
+        despesas = despesas.filter(d => d.id !== id);
+        atualizarListas();
+        salvarDados();
+        mostrarAlertaTemp('🗑️ Despesa removida!', 'info');
+    }
+}
+
+// Editar entrada
+function editarEntrada(id) {
+    const entrada = entradas.find(e => e.id === id);
+    if (entrada) {
+        const novaDesc = prompt('Editar descrição:', entrada.descricao);
+        if (novaDesc && novaDesc.trim()) {
+            const novoValor = parseFloat(prompt('Editar valor:', entrada.valor));
+            if (!isNaN(novoValor) && novoValor > 0) {
+                entrada.descricao = novaDesc.trim();
+                entrada.valor = novoValor;
+                atualizarListas();
+                salvarDados();
+                mostrarAlertaTemp('✏️ Entrada editada com sucesso!', 'success');
+            }
+        }
+    }
+}
+
+// Editar despesa
+function editarDespesa(id) {
+    const despesa = despesas.find(d => d.id === id);
+    if (despesa) {
+        const novaDesc = prompt('Editar descrição:', despesa.descricao);
+        if (novaDesc && novaDesc.trim()) {
+            const novoValor = parseFloat(prompt('Editar valor:', despesa.valor));
+            if (!isNaN(novoValor) && novoValor > 0) {
+                despesa.descricao = novaDesc.trim();
+                despesa.valor = novoValor;
+                atualizarListas();
+                salvarDados();
+                mostrarAlertaTemp('✏️ Despesa editada com sucesso!', 'success');
+            }
+        }
+    }
+}
+
+// Calcular totais
+function calcularTotalEntradas() {
+    return entradas.reduce((total, e) => total + e.valor, 0);
+}
+
+function calcularTotalDespesas() {
+    return despesas.reduce((total, d) => total + d.valor, 0);
+}
+
+// Atualizar listas na tela
+function atualizarListas() {
+    const listaEntradasDiv = document.getElementById('listaEntradas');
+    const listaDespesasDiv = document.getElementById('listaDespesas');
+    const totalEntradasSpan = document.getElementById('totalEntradas');
+    const totalDespesasSpan = document.getElementById('totalDespesas');
+    
+    const totalEntradas = calcularTotalEntradas();
+    const totalDespesas = calcularTotalDespesas();
+    
+    totalEntradasSpan.innerHTML = `Total: R$ ${totalEntradas.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+    totalDespesasSpan.innerHTML = `Total: R$ ${totalDespesas.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+    
+    // Renderizar entradas
+    if (entradas.length === 0) {
+        listaEntradasDiv.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">Nenhuma entrada adicionada</div>';
+    } else {
+        listaEntradasDiv.innerHTML = entradas.map(entrada => `
+            <div class="item-lista">
+                <div class="item-info">
+                    <div class="item-descricao">${escapeHtml(entrada.descricao)}</div>
+                    <div class="item-valor">R$ ${entrada.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+                </div>
+                <div class="item-actions">
+                    <button class="btn-editar" onclick="editarEntrada(${entrada.id})">✏️</button>
+                    <button class="btn-remover" onclick="removerEntrada(${entrada.id})">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    // Renderizar despesas
+    if (despesas.length === 0) {
+        listaDespesasDiv.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">Nenhuma despesa adicionada</div>';
+    } else {
+        listaDespesasDiv.innerHTML = despesas.map(despesa => `
+            <div class="item-lista">
+                <div class="item-info">
+                    <div class="item-descricao">${escapeHtml(despesa.descricao)}</div>
+                    <div class="item-valor">R$ ${despesa.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+                </div>
+                <div class="item-actions">
+                    <button class="btn-editar" onclick="editarDespesa(${despesa.id})">✏️</button>
+                    <button class="btn-remover" onclick="removerDespesa(${despesa.id})">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    calcular();
+}
+
+// Mostrar alerta temporário
+function mostrarAlertaTemp(mensagem, tipo) {
+    const alertaDiv = document.getElementById('alerta');
+    alertaDiv.innerHTML = mensagem;
+    alertaDiv.style.display = 'block';
+    alertaDiv.className = `alerta alerta-${tipo === 'danger' ? 'perigo' : 'sucesso'}`;
+    
+    setTimeout(() => {
+        if (alertaDiv.innerHTML === mensagem) {
+            alertaDiv.style.display = 'none';
+        }
+    }, 3000);
+}
+
+// Tocar alerta sonoro
+function tocarAlerta(tipo = 'warning') {
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        if (audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
+        
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        
+        if (tipo === 'warning') {
+            osc.type = "sine";
+            osc.frequency.value = 800;
+            gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.5);
+            osc.stop(audioContext.currentTime + 0.5);
+        } else if (tipo === 'success') {
+            osc.type = "sine";
+            osc.frequency.value = 523.25;
+            gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.3);
+            osc.stop(audioContext.currentTime + 0.3);
+        }
+        
+        osc.start();
+    } catch(e) {
+        console.log("Áudio não suportado");
+    }
+}
+
+// Calcular saldo e atualizar estatísticas
+function calcular() {
+    let totalEntradas = calcularTotalEntradas();
+    let totalDespesas = calcularTotalDespesas();
+    let saldo = totalEntradas - totalDespesas;
+    let percentual = totalEntradas > 0 ? (totalDespesas / totalEntradas * 100).toFixed(1) : 0;
+    
+    document.getElementById("resultado").innerHTML = `R$ ${saldo.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    document.getElementById("percentual").innerHTML = `${percentual}%`;
+    
+    let reservaRecomendada = totalDespesas * 3;
+    document.getElementById("reserva").innerHTML = `R$ ${reservaRecomendada.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    
+    let progresso = Math.min(percentual, 100);
+    document.getElementById("progressBar").style.width = `${progresso}%`;
+    
+    const progressBar = document.getElementById("progressBar");
+    if (percentual >= 90) {
+        progressBar.style.background = "linear-gradient(90deg, #ff6b6b, #ff5252)";
+    } else if (percentual >= 70) {
+        progressBar.style.background = "linear-gradient(90deg, #ffa500, #ff8c00)";
+    } else {
+        progressBar.style.background = "linear-gradient(90deg, #00b140, #7fff00)";
+    }
+    
+    const alertaDiv = document.getElementById("alerta");
+    if (alertaDiv.style.display !== 'block' || alertaDiv.innerHTML.includes('sucesso')) {
+        let mensagem = "";
+        let tipoAlerta = "";
+        
+        if (totalEntradas === 0 && totalDespesas === 0) {
+            mensagem = "💡 Adicione entradas e despesas para começar!";
+            tipoAlerta = "info";
+        } else if (saldo < 0) {
+            mensagem = `⚠️ ATENÇÃO! Déficit de R$ ${Math.abs(saldo).toLocaleString('pt-BR', {minimumFractionDigits: 2})}! Revise seus gastos urgentemente!`;
+            tipoAlerta = "danger";
+            if (ultimoAlerta !== 'danger') tocarAlerta('warning');
+        } else if (percentual >= 90) {
+            mensagem = "🚨 ALERTA MÁXIMO! Despesas consomem 90%+ da receita! Risco financeiro grave!";
+            tipoAlerta = "danger";
+            if (ultimoAlerta !== 'danger') tocarAlerta('warning');
+        } else if (percentual >= 70) {
+            mensagem = "⚠️ Atenção! Despesas atingiram 70% da receita! Controle seus gastos!";
+            tipoAlerta = "warning";
+            if (ultimoAlerta !== 'warning') tocarAlerta('warning');
+        } else if (percentual >= 50) {
+            mensagem = "📊 Cuidado! Você já utilizou mais da metade da sua receita em despesas.";
+            tipoAlerta = "info";
+        } else if (saldo > 0 && percentual < 30 && totalEntradas > 0) {
+            mensagem = "🎉 Excelente! Suas finanças estão saudáveis! Continue assim!";
+            tipoAlerta = "success";
+            if (ultimoAlerta !== 'success') tocarAlerta('success');
+        } else {
+            alertaDiv.style.display = "none";
+            ultimoAlerta = null;
+            return;
+        }
+        
+        alertaDiv.style.display = "block";
+        alertaDiv.innerHTML = mensagem;
+        alertaDiv.className = `alerta alerta-${tipoAlerta === 'danger' ? 'perigo' : (tipoAlerta === 'success' ? 'sucesso' : 'perigo')}`;
+        if (tipoAlerta !== 'success') {
+            alertaDiv.style.background = tipoAlerta === 'danger' ? '#fee' : '#fff3e0';
+            alertaDiv.style.color = tipoAlerta === 'danger' ? '#c00' : '#e67e22';
+        }
+        
+        ultimoAlerta = tipoAlerta;
+    }
+}
+
+// Função auxiliar para escapar HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Criar bolhas animadas
+function criarBolhas() {
+    for(let i = 0; i < 30; i++) {
+        let b = document.createElement("div");
+        b.classList.add("bolha");
+        
+        let tamanho = Math.random() * 80 + 20;
+        let duracao = Math.random() * 12 + 8;
+        let delay = Math.random() * 10;
+        
+        b.style.width = tamanho + "px";
+        b.style.height = tamanho + "px";
+        b.style.left = Math.random() * 100 + "vw";
+        b.style.animationDuration = duracao + "s";
+        b.style.animationDelay = delay + "s";
+        b.style.opacity = Math.random() * 0.5 + 0.2;
+        
+        document.body.appendChild(b);
+    }
+}
+
+// Inicialização
+criarBolhas();
+carregarDados();
+
+// Permitir Enter nos campos
+document.getElementById('descricaoEntrada').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') adicionarEntrada();
+});
+document.getElementById('valorEntrada').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') adicionarEntrada();
+});
+document.getElementById('descricaoDespesa').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') adicionarDespesa();
+});
+document.getElementById('valorDespesa').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') adicionarDespesa();
+});
+
+// Habilitar áudio após primeira interação
+let audioEnabled = false;
+document.body.addEventListener('click', () => {
+    if (!audioEnabled && window.AudioContext) {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        audioContext.resume().then(() => {
+            audioEnabled = true;
+        });
+    }
+}, { once: true });
+
+</script>
+
+</body>
+</html>
